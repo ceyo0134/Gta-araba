@@ -245,6 +245,37 @@ def recenter(centers):
     return centers
 
 
+def simplify_material(mat):
+    """Base Color girisi bir Mix vb. dugume bagliysa, arkasindaki gorsel dugumu dogrudan bagla."""
+    if not mat or not mat.use_nodes:
+        return
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None:
+        return
+    inp = bsdf.inputs["Base Color"]
+    if not inp.is_linked or inp.links[0].from_node.type == "TEX_IMAGE":
+        return
+    seen, stack, img = set(), [inp.links[0].from_node], None
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n.type == "TEX_IMAGE":
+            img = n
+            break
+        for i in n.inputs:
+            for l in i.links:
+                stack.append(l.from_node)
+    if img is not None:
+        nt.links.new(img.outputs["Color"], inp)
+        log("malzeme sadelestirildi (gorsel dugume baglandi):", mat.name)
+    else:
+        nt.links.remove(inp.links[0])
+        log("malzeme sadelestirildi (baglanti kaldirildi):", mat.name)
+
+
 @step("6) Sollumz fragment kur")
 def build_fragment(centers):
     parts = [bpy.data.objects["chassis"]] + [bpy.data.objects[n] for n in centers]
@@ -255,6 +286,9 @@ def build_fragment(centers):
         log("model:", p.name, p.sollum_type)
     from Sollumz.ydr.operators.materials import MaterialConverter
     for p in parts:
+        for mat in p.data.materials:
+            simplify_material(mat)
+    for p in parts:
         for mat in list(p.data.materials):
             try:
                 MaterialConverter(p, mat).convert("default.sps")
@@ -262,6 +296,14 @@ def build_fragment(centers):
                 log("malzeme donusturulemedi:", p.name, mat.name if mat else None)
                 traceback.print_exc()
         log("malzemeler:", p.name, [m.name for m in p.data.materials], [m.sollum_type for m in p.data.materials][:3])
+
+    select_only(parts)
+    for op in ("uv_maps_rename_by_order", "uv_maps_add_missing", "color_attrs_rename_by_order", "color_attrs_add_missing"):
+        try:
+            getattr(bpy.ops.sollumz, op)()
+        except Exception:
+            log("operator hatasi:", op)
+            traceback.print_exc()
 
     arm = bpy.data.armatures.new("skel")
     frag = create_blender_object(SollumType.FRAGMENT, NAME, object_data=arm)

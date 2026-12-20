@@ -7,6 +7,7 @@ class Program
 {
     static int Main(string[] args)
     {
+        if (args.Length >= 3 && args[0] == "pack") return Pack(args[1], args[2]);
         if (args.Length < 3) { Console.WriteLine("kullanim: Xml2Bin yft|ydr|ytd girdi.xml cikti"); return 2; }
         try
         {
@@ -29,6 +30,50 @@ class Program
         {
             Console.WriteLine("HATA: " + e);
             return 1;
+        }
+    }
+
+    static int Pack(string inputDir, string outPath)
+    {
+        try
+        {
+            outPath = Path.GetFullPath(outPath);
+            if (File.Exists(outPath)) File.Delete(outPath);
+            string dir = Path.GetDirectoryName(outPath);
+            Directory.CreateDirectory(dir);
+            var rpf = RpfFile.CreateNew(dir, Path.GetFileName(outPath), RpfEncryption.OPEN);
+            AddTree(rpf.Root, Path.GetFullPath(inputDir));
+            Console.WriteLine($"OK {outPath} ({new FileInfo(outPath).Length} bayt)");
+            return 0;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("PACK HATA: " + e);
+            return 1;
+        }
+    }
+
+    static void AddTree(RpfDirectoryEntry dir, string path)
+    {
+        foreach (var sub in Directory.GetDirectories(path))
+        {
+            string name = Path.GetFileName(sub);
+            if (name.EndsWith(".rpf", StringComparison.OrdinalIgnoreCase))
+            {
+                var nrpf = RpfFile.CreateNew(dir, name, RpfEncryption.OPEN);
+                AddTree(nrpf.Root, sub);
+            }
+            else
+            {
+                var nd = RpfFile.CreateDirectory(dir, name);
+                AddTree(nd, sub);
+            }
+            Console.WriteLine("  dizin: " + name);
+        }
+        foreach (var f in Directory.GetFiles(path))
+        {
+            RpfFile.CreateFile(dir, Path.GetFileName(f), File.ReadAllBytes(f));
+            Console.WriteLine("  dosya: " + Path.GetFileName(f));
         }
     }
 }

@@ -56,12 +56,23 @@ jobs:
             dotnet build/xml2bin/Xml2Bin.dll $t "$f" "$o" 2>&1 | tee -a logs/xml2bin.log
           done < logs/xml-files.txt
 
+      - name: dlc.rpf paketle
+        continue-on-error: true
+        run: |
+          python scripts/make_pack.py 2>&1 | tee logs/pack.log
+          dotnet build/xml2bin/Xml2Bin.dll pack pack/dlc out/dlc.rpf 2>&1 | tee -a logs/pack.log
+          mkdir -p release
+          cp out/dlc.rpf release/dlc.rpf
+          cp out/ceyocar.yft release/ceyocar.yft || true
+          ls -la release | tee -a logs/pack.log
+
       - name: Ciktilari yukle
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: araba-ciktisi
           path: |
+            out/dlc.rpf
             out/**/*.yft
             out/**/*.ytd
             out/**/*.ydr
@@ -75,7 +86,7 @@ jobs:
           git config user.name "araba-bot"
           git config user.email "araba-bot@users.noreply.github.com"
           ls -la out logs 2>&1 | tee logs/dosyalar.txt || true
-          git add -f logs
+          git add -f logs release
           git commit -m "Derleme loglari" || true
           git pull --rebase origin main || true
           git push || true

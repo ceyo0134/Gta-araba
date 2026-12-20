@@ -2,6 +2,7 @@ Sollumz/
 CodeWalker/
 build/
 out/
+pack/
 bin/
 obj/
 __pycache__/
