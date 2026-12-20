@@ -197,7 +197,7 @@ w(os.path.join(data_dir, "vehicles.meta"), f"""<?xml version="1.0" encoding="UTF
   <InitDatas>
     <Item>
       <modelName>{NAME}</modelName>
-      <txdName>{NAME}</txdName>
+      <txdName>vehshare</txdName>
       <handlingId>{NAME.upper()}</handlingId>
       <gameName>{NAME.upper()}</gameName>
       <vehicleMakeName>NISSAN</vehicleMakeName>
@@ -209,13 +209,13 @@ w(os.path.join(data_dir, "vehicles.meta"), f"""<?xml version="1.0" encoding="UTF
       <ptfxAssetName>null</ptfxAssetName>
       <audioNameHash>sultan</audioNameHash>
       <layout>LAYOUT_LOW</layout>
-      <coverBoundOffsets>SULTAN_COVER_OFFSET_INFO</coverBoundOffsets>
+      <coverBoundOffsets>NINEF_COVER_OFFSET_INFO</coverBoundOffsets>
       <explosionInfo>EXPLOSION_INFO_DEFAULT</explosionInfo>
       <scenarioLayout />
       <cameraName>DEFAULT_FOLLOW_VEHICLE_CAMERA</cameraName>
       <aimCameraName>DEFAULT_THIRD_PERSON_VEHICLE_AIM_CAMERA</aimCameraName>
-      <bonnetCameraName>VEHICLE_BONNET_CAMERA_STANDARD_LOW</bonnetCameraName>
-      <povCameraName>DEFAULT_POV_CAMERA_LOOKAROUND</povCameraName>
+      <bonnetCameraName>VEHICLE_BONNET_CAMERA_MID_NEAR</bonnetCameraName>
+      <povCameraName>REDUCED_NEAR_CLIP_POV_CAMERA</povCameraName>
       <FirstPersonDriveByIKOffset x="0.000000" y="-0.040000" z="-0.060000" />
       <FirstPersonDriveByUnarmedIKOffset x="0.000000" y="0.000000" z="0.000000" />
       <FirstPersonProjectileDriveByIKOffset x="0.000000" y="0.000000" z="0.000000" />
@@ -271,7 +271,7 @@ w(os.path.join(data_dir, "vehicles.meta"), f"""<?xml version="1.0" encoding="UTF
       <frequency value="30" />
       <swankness>SWANKNESS_3</swankness>
       <maxNum value="2" />
-      <flags>FLAG_AVERAGE_CAR FLAG_RECESSED_HEADLIGHT_CORONAS FLAG_HAS_INTERIOR_EXTRAS</flags>
+      <flags>FLAG_AVERAGE_CAR</flags>
       <type>VEHICLE_TYPE_CAR</type>
       <plateType>VPT_BACK_PLATES</plateType>
       <dashboardType>VDT_GENTAXI</dashboardType>
@@ -295,12 +295,7 @@ w(os.path.join(data_dir, "vehicles.meta"), f"""<?xml version="1.0" encoding="UTF
       <firstPersonDrivebyData />
     </Item>
   </InitDatas>
-  <txdRelationships>
-    <Item>
-      <parent>vehshare</parent>
-      <child>{NAME}</child>
-    </Item>
-  </txdRelationships>
+  <txdRelationships />
 </CVehicleModelInfo__InitDataList>
 """)
 
@@ -323,7 +318,9 @@ w(os.path.join(data_dir, "carvariations.meta"), f"""<?xml version="1.0" encoding
           <liveries />
         </Item>
       </colors>
-      <kits />
+      <kits>
+        <Item>0_default_modkit</Item>
+      </kits>
       <windowsWithExposedEdges />
       <plateProbabilities>
         <Probabilities>
@@ -333,7 +330,7 @@ w(os.path.join(data_dir, "carvariations.meta"), f"""<?xml version="1.0" encoding
           </Item>
         </Probabilities>
       </plateProbabilities>
-      <lightSettings value="0" />
+      <lightSettings value="1" />
       <sirenSettings value="0" />
     </Item>
   </variationData>

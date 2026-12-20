@@ -380,9 +380,24 @@ def render_previews():
         bpy.data.objects.remove(o, do_unlink=True)
 
 
+WHEEL_DIMS = {}
+SEATS = {"seat_dside_f": Vector((-0.37, -0.30, 0.05)), "seat_pside_f": Vector((0.37, -0.30, 0.05))}
+
+
 @step("6) Sollumz fragment kur")
 def build_fragment(centers):
-    parts = [bpy.data.objects["chassis"]] + [bpy.data.objects[n] for n in centers]
+    # Sag tekerlek modelleri silinir: oyun wheel_lf / wheel_lr modelini aynalayip kullanir
+    for name in list(centers):
+        o = bpy.data.objects.get(name)
+        if o is not None:
+            WHEEL_DIMS[name] = Vector(o.dimensions)
+            log(name, "boyut (x,y,z):", [round(x, 3) for x in o.dimensions])
+    for name in ("wheel_rf", "wheel_rr"):
+        o = bpy.data.objects.get(name)
+        if o is not None:
+            bpy.data.objects.remove(o, do_unlink=True)
+    keep = [n for n in ("wheel_lf", "wheel_lr") if bpy.data.objects.get(n) is not None]
+    parts = [bpy.data.objects["chassis"]] + [bpy.data.objects[n] for n in keep]
     select_only(parts)
     bpy.ops.sollumz.converttodrawablemodel()
     parts = [bpy.data.objects[o.name] for o in parts]
@@ -399,7 +414,6 @@ def build_fragment(centers):
             except Exception:
                 log("malzeme donusturulemedi:", p.name, mat.name if mat else None)
                 traceback.print_exc()
-        log("malzemeler:", p.name, [m.name for m in p.data.materials], [m.sollum_type for m in p.data.materials][:3])
 
     select_only(parts)
     for op in ("uv_maps_rename_by_order", "uv_maps_add_missing", "color_attrs_rename_by_order", "color_attrs_add_missing"):
@@ -409,42 +423,97 @@ def build_fragment(centers):
             log("operator hatasi:", op)
             traceback.print_exc()
 
+    # Kemikler Sollumz gibi +Y yonunde: dondurme yok (oyunda model dik/dondurulmus cikmasin)
     arm = bpy.data.armatures.new("skel")
     frag = create_blender_object(SollumType.FRAGMENT, NAME, object_data=arm)
     select_only([frag])
     bpy.ops.object.mode_set(mode="EDIT")
     root = arm.edit_bones.new("chassis")
     root.head = Vector((0, 0, 0))
-    root.tail = Vector((0, 0, 0.1))
-    for name, c in centers.items():
+    root.tail = Vector((0, 0.1, 0))
+    for name, c in list(centers.items()) + list(SEATS.items()):
         b = arm.edit_bones.new(name)
         b.head = c
-        b.tail = c + Vector((0, 0, 0.1))
+        b.tail = c + Vector((0, 0.1, 0))
+        b.roll = 0.0
         b.parent = root
     bpy.ops.object.mode_set(mode="OBJECT")
+    for name in ["chassis"] + list(centers):
+        arm.bones[name].sollumz_use_physics = True
 
     drawable = create_empty_object(SollumType.DRAWABLE, NAME)
     drawable.parent = frag
     for p in parts:
         p.parent = drawable
+        # kemige bagli nesnenin kendi donusumu sifir olmali (mesh zaten kemik merkezine gore)
+        p.matrix_parent_inverse = Matrix()
+        p.location = (0, 0, 0)
+        p.rotation_euler = (0, 0, 0)
+        p.scale = (1, 1, 1)
         add_child_of_bone_constraint(p, frag, p.name)
-    log("fragment hazir:", frag.name, "| kemikler:", [b.name for b in arm.bones])
+        if p.name.startswith("wheel_"):
+            p.sollumz_is_physics_child_mesh = True
+    log("fragment hazir:", frag.name, "| kemikler:", [(b.name, b.bone_properties.get_tag(), b.sollumz_use_physics) for b in arm.bones])
     return frag
 
 
-@step("7) Carpisma kutusu ekle")
-def add_collision(frag):
-    lo, hi = all_bounds([bpy.data.objects["chassis"]])
-    comp = create_blender_object(SollumType.BOUND_COMPOSITE, NAME + ".col")
+VEH_TYPE = ("vehicle_not_bvh",)
+VEH_INCLUDE = ("map_weapon", "map_dynamic", "map_animal", "map_cover", "map_vehicle", "vehicle_not_bvh", "vehicle_bvh",
+               "ped", "ragdoll", "animal", "animal_ragdoll", "object", "plant", "projectile", "explosion",
+               "forklift_forks", "test_weapon", "test_camera", "test_ai", "test_script", "glass")
+
+
+def set_veh_flags(obj):
+    for f in VEH_TYPE:
+        if hasattr(obj.composite_flags1, f):
+            setattr(obj.composite_flags1, f, True)
+        else:
+            log("bayrak yok (1):", f)
+    for f in VEH_INCLUDE:
+        if hasattr(obj.composite_flags2, f):
+            setattr(obj.composite_flags2, f, True)
+        else:
+            log("bayrak yok (2):", f)
+
+
+@step("7) Carpisma: govde kutusu + teker diskleri (malzemeli, kemige bagli)")
+def add_collision(frag, centers):
+    from Sollumz.ybn.collision_materials import create_collision_material_from_index, collisionmats
+    from Sollumz.tools.meshhelper import create_box, create_disc
+    idx = {m.name: i for i, m in enumerate(collisionmats)}
+    log("malzeme indeksleri: CAR_METAL", idx.get("CAR_METAL"), "RUBBER", idx.get("RUBBER"))
+
+    comp = create_empty_object(SollumType.BOUND_COMPOSITE, NAME + ".col")
     comp.parent = frag
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    box = bpy.context.active_object
-    box.name = "chassis_col"
-    box.scale = Vector((hi[0] - lo[0], hi[1] - lo[1], (hi[2] - lo[2]) * 0.8))
-    box.location = Vector(((hi[0] + lo[0]) / 2, (hi[1] + lo[1]) / 2, (hi[2] + lo[2]) / 2 - 0.1 * (hi[2] - lo[2])))
-    box.sollum_type = SollumType.BOUND_BOX
+
+    lo, hi = all_bounds([bpy.data.objects["chassis"]])
+    size = Vector((hi[0] - lo[0], hi[1] - lo[1], (hi[2] - lo[2]) * 0.8))
+    center = Vector(((hi[0] + lo[0]) / 2, (hi[1] + lo[1]) / 2, (hi[2] + lo[2]) / 2 - 0.1 * (hi[2] - lo[2])))
+    box = create_blender_object(SollumType.BOUND_BOX, name="chassis.col")
+    create_box(box.data, 1, Matrix.Diagonal(size.to_4d()))
     box.parent = comp
-    log("collision eklendi")
+    box.matrix_local = Matrix.Translation(center)
+    box.data.materials.append(create_collision_material_from_index(idx["CAR_METAL"]))
+    set_veh_flags(box)
+    box.child_properties.mass = 1350.0
+    add_child_of_bone_constraint(box, frag, "chassis")
+    log("govde kutusu:", [round(x, 3) for x in size], "merkez:", [round(x, 3) for x in center])
+
+    for name in centers:
+        d = WHEEL_DIMS.get(name) or WHEEL_DIMS.get("wheel_lf")
+        radius = float(max(d.y, d.z)) * 0.5
+        width = float(min(max(d.x, 0.12), 0.3))
+        disc = create_blender_object(SollumType.BOUND_DISC, name=f"{name}.col")
+        create_disc(disc.data, radius=radius, length=width)
+        disc.parent = comp
+        disc.matrix_local = Matrix()
+        disc.data.materials.append(create_collision_material_from_index(idx["RUBBER"]))
+        set_veh_flags(disc)
+        disc.child_properties.mass = 20.0
+        add_child_of_bone_constraint(disc, frag, name)
+        log(name, "disk yaricap:", round(radius, 3), "genislik:", round(width, 3))
+    for o in comp.children_recursive:
+        o.hide_render = True
 
 
 @step("8) Sollumz ile CodeWalker XML'e aktar")
@@ -468,6 +537,52 @@ def export_xml(frag):
             log("cikti:", os.path.relpath(p, ROOT), os.path.getsize(p), "bayt")
 
 
+@step("9) Cikan yft.xml'i kontrol et")
+def verify_xml():
+    import xml.etree.ElementTree as ET
+    path = os.path.join(OUT, NAME + ".yft.xml")
+    if not os.path.exists(path):
+        for dp, _, fs in os.walk(OUT):
+            for f in fs:
+                if f.endswith(".yft.xml"):
+                    path = os.path.join(dp, f)
+    log("dosya:", path)
+    root = ET.parse(path).getroot()
+    for b in root.iter("Item"):
+        n = b.find("Name")
+        t = b.find("Tag")
+        if n is not None and t is not None and b.find("Rotation") is not None:
+            r = b.find("Rotation").attrib
+            tr = b.find("Translation").attrib
+            log("kemik:", n.text, "tag", t.get("value"), "rot", [r.get(k) for k in "xyzw"], "poz", [tr.get(k) for k in "xyz"])
+    phys = root.find("Physics")
+    if phys is None:
+        log("!!! Physics YOK")
+        return
+    lod = phys.find("LOD1")
+    groups = lod.find("Groups")
+    log("gruplar:", [(g.findtext("Name"), g.find("ParentIndex").get("value") if g.find("ParentIndex") is not None else None)
+                     for g in groups.findall("Item")] if groups is not None else "YOK")
+    ch = lod.find("Children")
+    items = ch.findall("Item") if ch is not None else []
+    log("fizik cocuk sayisi:", len(items))
+    for it in items:
+        dr = it.find("Drawable")
+        nm = 0
+        if dr is not None:
+            nm = len(dr.findall(".//DrawableModelsHigh/Item"))
+        log("  cocuk: grup", it.find("GroupIndex").get("value"), "kutle", it.find("PristineMass").get("value"), "model", nm)
+    bounds = lod.find("Archetype/Bounds")
+    if bounds is None:
+        bounds = lod.find(".//Bounds")
+    if bounds is not None:
+        log("bounds tipi:", bounds.get("type"))
+        kids = bounds.find("Children")
+        for k in (kids.findall("Item") if kids is not None else []):
+            mats = [m.findtext("Type") for m in k.findall("Materials/Item")]
+            log("  bound:", k.get("type"), "malzeme:", mats, "bayrak1:", (k.findtext("CompositeFlags1") or "").strip()[:40])
+
+
 if __name__ == "__main__":
     import_model()
     orient_scale_center()
@@ -476,10 +591,12 @@ if __name__ == "__main__":
     if cen:
         cen = recenter(cen)
         add_hood_text(cen)
-        render_previews()
         frag = build_fragment(cen)
         if frag:
-            add_collision(frag)
+            add_collision(frag, cen)
+            bpy.context.view_layer.update()
+            render_previews()
             export_xml(frag)
+            verify_xml()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "debug.blend"))
     log("bitti")
