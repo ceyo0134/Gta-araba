@@ -200,7 +200,19 @@ def separate_wheels():
             continue
         # teker merkezi: en buyuk capli (en yuksek) parcanin merkezi
         big = max(items, key=lambda t: t[2][2])
-        centers[name] = Vector((float(big[1][0]), float(big[1][1]), float(big[1][2])))
+        D = float(big[2][2])
+        bc = big[1]
+        # sadece tekerlekle ayni merkezli ve lastik capini asmayan parcalar (jant, lastik, disk);
+        # merkez disi parcalar (camurluk astari vb.) govdede kalir, yoksa oyunda tekerlekle doner
+        good = [t for t in items
+                if abs(t[1][1] - bc[1]) < 0.2 * D and abs(t[1][2] - bc[2]) < 0.2 * D and abs(t[1][0] - bc[0]) < 0.35
+                and t[2][1] <= 1.08 * D and t[2][2] <= 1.08 * D]
+        dropped = [t for t in items if t not in good]
+        if dropped:
+            log(name, "merkez disi parca govdeye birakildi:", len(dropped),
+                [([round(float(x), 2) for x in t[1]], [round(float(x), 2) for x in t[2]]) for t in dropped][:6])
+        items = good
+        centers[name] = Vector((float(bc[0]), float(bc[1]), float(bc[2])))
         objs = [t[0] for t in items]
         select_only(objs)
         bpy.ops.object.join()
