@@ -18,9 +18,9 @@ pack hazir:
   dizin: x64
   dosya: content.xml
   dosya: setup2.xml
-OK D:\a\Gta-araba\Gta-araba\out\dlc.rpf (1960448 bayt)
-total 3832
-drwxr-xr-x 1 runneradmin 197121       0 Dec 20 12:48 .
-drwxr-xr-x 1 runneradmin 197121       0 Dec 20 12:50 ..
--rw-r--r-- 1 runneradmin 197121 1955117 Dec 20 12:50 ceyocar.yft
--rw-r--r-- 1 runneradmin 197121 1960448 Dec 20 12:50 dlc.rpf
+OK D:\a\Gta-araba\Gta-araba\out\dlc.rpf (1976320 bayt)
+total 3864
+drwxr-xr-x 1 runneradmin 197121       0 Dec 20 12:50 .
+drwxr-xr-x 1 runneradmin 197121       0 Dec 20 12:52 ..
+-rw-r--r-- 1 runneradmin 197121 1970970 Dec 20 12:52 ceyocar.yft
+-rw-r--r-- 1 runneradmin 197121 1976320 Dec 20 12:52 dlc.rpf
