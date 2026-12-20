@@ -46,6 +46,9 @@ addons = bpy.utils.user_resource("SCRIPTS", path="addons", create=True)
 dst = os.path.join(addons, "Sollumz")
 shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(os.path.join(ROOT, "Sollumz"), dst, ignore=shutil.ignore_patterns(".git", "tests"))
+if addons not in sys.path:
+    sys.path.insert(0, addons)
+log("addons klasoru:", addons, "| Sollumz __init__ var:", os.path.exists(os.path.join(dst, "__init__.py")))
 bpy.ops.preferences.addon_enable(module="Sollumz")
 log("Blender", bpy.app.version_string, "| Sollumz acik:", "Sollumz" in bpy.context.preferences.addons)
 
