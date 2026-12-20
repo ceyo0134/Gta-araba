@@ -1,25 +1,25 @@
 logs:
-total 1383
-drwxr-xr-x 1 runneradmin 197121      0 Dec 20 11:03 .
-drwxr-xr-x 1 runneradmin 197121      0 Dec 20 11:03 ..
--rw-r--r-- 1 runneradmin 197121    911 Dec 20 11:02 dosyalar.txt
--rw-r--r-- 1 runneradmin 197121    449 Dec 20 11:03 dotnet-build.log
--rw-r--r-- 1 runneradmin 197121    807 Dec 20 11:03 pack.log
--rw-r--r-- 1 runneradmin 197121  25738 Dec 20 11:03 prepare.log
--rw-r--r-- 1 runneradmin 197121 463406 Dec 20 11:03 prev_3q.png
--rw-r--r-- 1 runneradmin 197121 446857 Dec 20 11:03 prev_hood.png
--rw-r--r-- 1 runneradmin 197121 449821 Dec 20 11:03 prev_rear_view.png
--rw-r--r-- 1 runneradmin 197121     20 Dec 20 11:03 xml-files.txt
--rw-r--r-- 1 runneradmin 197121    105 Dec 20 11:03 xml2bin.log
+total 1319
+drwxr-xr-x 1 runneradmin 197121      0 Dec 20 12:44 .
+drwxr-xr-x 1 runneradmin 197121      0 Dec 20 12:45 ..
+-rw-r--r-- 1 runneradmin 197121   1343 Dec 20 12:44 dosyalar.txt
+-rw-r--r-- 1 runneradmin 197121    448 Dec 20 12:45 dotnet-build.log
+-rw-r--r-- 1 runneradmin 197121    807 Dec 20 12:45 pack.log
+-rw-r--r-- 1 runneradmin 197121  25570 Dec 20 12:45 prepare.log
+-rw-r--r-- 1 runneradmin 197121 439415 Dec 20 12:45 prev_3q.png
+-rw-r--r-- 1 runneradmin 197121 426093 Dec 20 12:45 prev_hood.png
+-rw-r--r-- 1 runneradmin 197121 429061 Dec 20 12:45 prev_rear_view.png
+-rw-r--r-- 1 runneradmin 197121     20 Dec 20 12:45 xml-files.txt
+-rw-r--r-- 1 runneradmin 197121    140 Dec 20 12:45 xml2bin.log
 
 out:
-total 24220
-drwxr-xr-x 1 runneradmin 197121        0 Dec 20 11:03 .
-drwxr-xr-x 1 runneradmin 197121        0 Dec 20 11:03 ..
--rw-r--r-- 1 runneradmin 197121  1369515 Dec 20 11:03 ceyocar.yft
--rw-r--r-- 1 runneradmin 197121  7595989 Dec 20 11:03 ceyocar.yft.xml
--rw-r--r-- 1 runneradmin 197121 13075065 Dec 20 11:03 debug.blend
--rw-r--r-- 1 runneradmin 197121  1375232 Dec 20 11:03 dlc.rpf
--rw-r--r-- 1 runneradmin 197121   463406 Dec 20 11:03 prev_3q.png
--rw-r--r-- 1 runneradmin 197121   446857 Dec 20 11:03 prev_hood.png
--rw-r--r-- 1 runneradmin 197121   449821 Dec 20 11:03 prev_rear_view.png
+total 21352
+drwxr-xr-x 1 runneradmin 197121        0 Dec 20 12:45 .
+drwxr-xr-x 1 runneradmin 197121        0 Dec 20 12:45 ..
+-rw-r--r-- 1 runneradmin 197121  1203376 Dec 20 12:45 ceyocar.yft
+-rw-r--r-- 1 runneradmin 197121  6689178 Dec 20 12:45 ceyocar.yft.xml
+-rw-r--r-- 1 runneradmin 197121 11442832 Dec 20 12:45 debug.blend
+-rw-r--r-- 1 runneradmin 197121  1208832 Dec 20 12:45 dlc.rpf
+-rw-r--r-- 1 runneradmin 197121   439415 Dec 20 12:44 prev_3q.png
+-rw-r--r-- 1 runneradmin 197121   426093 Dec 20 12:44 prev_hood.png
+-rw-r--r-- 1 runneradmin 197121   429061 Dec 20 12:45 prev_rear_view.png
