@@ -1,0 +1,8 @@
+compressonatorcli-4.5.52-Linux.tar.gz
+compressonatorcli-4.5.52-win64.zip
+compressonatorcli_4.5.52_amd64.deb
+CompressonatorCLI_x64_4.5.52.exe
+CompressonatorCore_x64_4.5.52.exe
+CompressonatorFrameWork_x64_4.5.52.exe
+CompressonatorGUI_x64_4.5.52.exe
+CompressonatorSDK_x64_4.5.52.exe
