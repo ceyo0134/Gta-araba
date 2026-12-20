@@ -1,0 +1,81 @@
+name: Araba derle
+
+on:
+  push:
+    branches: [main]
+    paths: ["model/**", "scripts/**", "tools/**", ".github/workflows/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Araclari cek (Sollumz, CodeWalker)
+        run: |
+          mkdir -p logs out
+          git clone --depth 1 https://github.com/Sollumz/Sollumz.git Sollumz
+          git clone --depth 1 https://github.com/dexyfex/CodeWalker.git CodeWalker
+
+      - name: Python paketleri (bpy, szio)
+        run: |
+          pip install "bpy>=4.2,<4.6" szio==1.4.0 numpy 2>&1 | tail -3
+          python -c "import bpy; print('bpy', bpy.app.version_string)"
+
+      - name: Blender - modeli hazirla ve XML'e aktar
+        continue-on-error: true
+        run: |
+          python scripts/prepare.py 2>&1 | tee logs/prepare.log
+
+      - name: CodeWalker - XML'i ikili dosyaya cevir
+        continue-on-error: true
+        run: |
+          dotnet build tools/Xml2Bin -c Release -o build/xml2bin 2>&1 | tee logs/dotnet-build.log | tail -20
+          find out -name "*.yft.xml" -o -name "*.ytd.xml" -o -name "*.ydr.xml" | tee logs/xml-files.txt
+          while read -r f; do
+            case "$f" in
+              *.yft.xml) t=yft; o="${f%.xml}";;
+              *.ytd.xml) t=ytd; o="${f%.xml}";;
+              *.ydr.xml) t=ydr; o="${f%.xml}";;
+            esac
+            dotnet build/xml2bin/Xml2Bin.dll $t "$f" "$o" 2>&1 | tee -a logs/xml2bin.log
+          done < logs/xml-files.txt
+
+      - name: Ciktilari yukle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: araba-ciktisi
+          path: |
+            out/**/*.yft
+            out/**/*.ytd
+            out/**/*.ydr
+            out/**/*.xml
+            out/debug.blend
+          if-no-files-found: warn
+
+      - name: Loglari repoya yaz
+        if: always()
+        run: |
+          git config user.name "araba-bot"
+          git config user.email "araba-bot@users.noreply.github.com"
+          ls -la out logs 2>&1 | tee logs/dosyalar.txt || true
+          git add -f logs
+          git commit -m "Derleme loglari" || true
+          git pull --rebase origin main || true
+          git push || true
