@@ -62,6 +62,7 @@ jobs:
           python scripts/make_pack.py 2>&1 | tee logs/pack.log
           dotnet build/xml2bin/Xml2Bin.dll pack pack/dlc out/dlc.rpf 2>&1 | tee -a logs/pack.log
           mkdir -p release
+          cp out/prev_*.png logs/ || true
           cp out/dlc.rpf release/dlc.rpf
           cp out/ceyocar.yft release/ceyocar.yft || true
           ls -la release | tee -a logs/pack.log

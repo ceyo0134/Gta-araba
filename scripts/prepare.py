@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, "out")
 MODEL = os.path.join(ROOT, "model", "skyline_r34.glb")
 NAME = "ceyocar"
 TARGET_LENGTH = 4.6  # metre (gercek R34 ~4.6 m)
+HOOD_TEXT = "ceyo0134"
 
 
 def log(*a):
@@ -276,6 +277,109 @@ def simplify_material(mat):
         log("malzeme sadelestirildi (baglanti kaldirildi):", mat.name)
 
 
+@step("5b) Kaputa yazi ekle")
+def add_hood_text(centers):
+    from mathutils import Quaternion
+    ch = bpy.data.objects["chassis"]
+    front_y = max(c.y for c in centers.values())
+    y0 = front_y + 0.15
+    hits = []
+    for dy in (-0.25, 0.0, 0.25):
+        ok, loc, nrm, _ = ch.ray_cast(Vector((0.0, y0 + dy, 3.0)), Vector((0, 0, -1)), distance=6.0)
+        log("kaput isini:", round(y0 + dy, 3), ok, [round(x, 3) for x in loc] if ok else None, [round(x, 3) for x in nrm] if ok else None)
+        if ok:
+            hits.append((loc, nrm))
+    if not hits:
+        log("kaput bulunamadi, yazi eklenmedi")
+        return
+    loc = sum((h[0] for h in hits), Vector()) / len(hits)
+    nrm = sum((h[1] for h in hits), Vector()).normalized()
+    bpy.ops.object.text_add(location=(0, 0, 0))
+    t = bpy.context.active_object
+    t.data.body = HOOD_TEXT
+    t.data.align_x = "CENTER"
+    t.data.align_y = "CENTER"
+    t.data.extrude = 0.02
+    bpy.ops.object.convert(target="MESH")
+    t = bpy.context.active_object
+    t.name = "hood_text"
+    s = 0.85 / max(t.dimensions.x, 1e-6)
+    t.scale = (s, s, s)
+    select_only([t])
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    rot = Vector((0, 0, 1)).rotation_difference(nrm)
+    t.rotation_mode = "QUATERNION"
+    t.rotation_quaternion = rot
+    t.location = loc + nrm * 0.004
+    select_only([t])
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # beyaz, dokulu malzeme (Sollumz dokusuz malzemeyi sevmez)
+    mat = bpy.data.materials.new("hood_text")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    img = bpy.data.images.new("hood_text_white", 4, 4)
+    img.pixels = [0.96] * (4 * 4 * 4)
+    try:
+        img.pack()
+    except Exception:
+        traceback.print_exc()
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    t.data.materials.clear()
+    t.data.materials.append(mat)
+    select_only([ch, t], active=ch)
+    bpy.ops.object.join()
+    ch = bpy.data.objects["chassis"]
+    log("yazi eklendi:", HOOD_TEXT, "| chassis malzeme:", len(ch.data.materials), "| poligon:", len(ch.data.polygons))
+
+
+@step("5c) Onizleme goruntuleri (Cycles CPU)")
+def render_previews():
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = 24
+    sc.render.resolution_x = 900
+    sc.render.resolution_y = 520
+    sc.render.film_transparent = False
+    w = bpy.data.worlds.new("w")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.6, 0.7, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = 1.2
+    sc.world = w
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = 4
+    so = bpy.data.objects.new("sun", sun)
+    so.rotation_euler = (0.9, 0.2, 0.6)
+    sc.collection.objects.link(so)
+    cam_d = bpy.data.cameras.new("cam")
+    cam = bpy.data.objects.new("cam", cam_d)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    tgt = bpy.data.objects.new("tgt", None)
+    sc.collection.objects.link(tgt)
+    con = cam.constraints.new("TRACK_TO")
+    con.target = tgt
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    shots = {
+        "prev_hood": ((0.0, -1.2, 3.6), (0.0, 1.5, 0.9), 40),
+        "prev_3q": ((-5.2, -5.4, 2.6), (0.0, 0.0, 0.5), 35),
+        "prev_rear_view": ((0.0, -6.5, 2.2), (0.0, 1.0, 0.7), 35),
+    }
+    for name, (loc, look, lens) in shots.items():
+        cam.location = loc
+        tgt.location = look
+        cam_d.lens = lens
+        sc.render.filepath = os.path.join(OUT, name + ".png")
+        bpy.ops.render.render(write_still=True)
+        log("onizleme:", name, os.path.exists(sc.render.filepath))
+    for o in (cam, tgt, so):
+        bpy.data.objects.remove(o, do_unlink=True)
+
+
 @step("6) Sollumz fragment kur")
 def build_fragment(centers):
     parts = [bpy.data.objects["chassis"]] + [bpy.data.objects[n] for n in centers]
@@ -371,6 +475,8 @@ if __name__ == "__main__":
     cen = separate_wheels()
     if cen:
         cen = recenter(cen)
+        add_hood_text(cen)
+        render_previews()
         frag = build_fragment(cen)
         if frag:
             add_collision(frag)
