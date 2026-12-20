@@ -1,17 +1,19 @@
 logs:
 total 23
-drwxr-xr-x 1 runneradmin 197121     0 Dec 20 10:48 .
-drwxr-xr-x 1 runneradmin 197121     0 Dec 20 10:47 ..
--rw-r--r-- 1 runneradmin 197121     0 Dec 20 10:48 dosyalar.txt
--rw-r--r-- 1 runneradmin 197121   449 Dec 20 10:48 dotnet-build.log
--rw-r--r-- 1 runneradmin 197121 12359 Dec 20 10:47 prepare.log
--rw-r--r-- 1 runneradmin 197121    20 Dec 20 10:48 xml-files.txt
--rw-r--r-- 1 runneradmin 197121    35 Dec 20 10:48 xml2bin.log
+drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:52 .
+drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:52 ..
+-rw-r--r-- 1 runneradmin 197121  795 Dec 20 10:51 dosyalar.txt
+-rw-r--r-- 1 runneradmin 197121  449 Dec 20 10:52 dotnet-build.log
+-rw-r--r-- 1 runneradmin 197121  807 Dec 20 10:52 pack.log
+-rw-r--r-- 1 runneradmin 197121 6236 Dec 20 10:52 prepare.log
+-rw-r--r-- 1 runneradmin 197121   20 Dec 20 10:52 xml-files.txt
+-rw-r--r-- 1 runneradmin 197121   70 Dec 20 10:52 xml2bin.log
 
 out:
-total 16804
-drwxr-xr-x 1 runneradmin 197121        0 Dec 20 10:48 .
-drwxr-xr-x 1 runneradmin 197121        0 Dec 20 10:47 ..
--rw-r--r-- 1 runneradmin 197121  1000952 Dec 20 10:48 ceyocar.yft
--rw-r--r-- 1 runneradmin 197121  4621004 Dec 20 10:47 ceyocar.yft.xml
--rw-r--r-- 1 runneradmin 197121 11571837 Dec 20 10:47 debug.blend
+total 21840
+drwxr-xr-x 1 runneradmin 197121        0 Dec 20 10:52 .
+drwxr-xr-x 1 runneradmin 197121        0 Dec 20 10:52 ..
+-rw-r--r-- 1 runneradmin 197121  1293462 Dec 20 10:52 ceyocar.yft
+-rw-r--r-- 1 runneradmin 197121  7015368 Dec 20 10:52 ceyocar.yft.xml
+-rw-r--r-- 1 runneradmin 197121 12744933 Dec 20 10:52 debug.blend
+-rw-r--r-- 1 runneradmin 197121  1299456 Dec 20 10:52 dlc.rpf
