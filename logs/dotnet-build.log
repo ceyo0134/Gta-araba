@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored D:\a\Gta-araba\Gta-araba\tools\Xml2Bin\Xml2Bin.csproj (in 2.46 sec).
+  Restored D:\a\Gta-araba\Gta-araba\CodeWalker\CodeWalker.Core\CodeWalker.Core.csproj (in 3.24 sec).
+  CodeWalker.Core -> D:\a\Gta-araba\Gta-araba\build\xml2bin\CodeWalker.Core.dll
+  Xml2Bin -> D:\a\Gta-araba\Gta-araba\build\xml2bin\Xml2Bin.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:22.09

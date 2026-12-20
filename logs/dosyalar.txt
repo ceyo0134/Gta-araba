@@ -1,0 +1,13 @@
+logs:
+total 9
+drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:35 .
+drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:35 ..
+-rw-r--r-- 1 runneradmin 197121    0 Dec 20 10:35 dosyalar.txt
+-rw-r--r-- 1 runneradmin 197121  449 Dec 20 10:35 dotnet-build.log
+-rw-r--r-- 1 runneradmin 197121 1346 Dec 20 10:34 prepare.log
+-rw-r--r-- 1 runneradmin 197121    0 Dec 20 10:35 xml-files.txt
+
+out:
+total 4
+drwxr-xr-x 1 runneradmin 197121 0 Dec 20 10:34 .
+drwxr-xr-x 1 runneradmin 197121 0 Dec 20 10:35 ..
