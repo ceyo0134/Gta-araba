@@ -37,6 +37,19 @@ jobs:
           pip install "bpy>=4.2,<4.6" szio==1.4.0 numpy 2>&1 | tail -3
           python -c "import bpy; print('bpy', bpy.app.version_string)"
 
+      - name: Doku sikistirici (AMD Compressonator CLI)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p tools_cmp && cd tools_cmp
+          gh release view V4.5.52 -R GPUOpen-Tools/compressonator --json assets -q '.assets[].name' 2>&1 | tee ../logs/cmp-assets.txt
+          gh release download V4.5.52 -R GPUOpen-Tools/compressonator -p "compressonatorcli*win64*.zip" 2>&1 | tee ../logs/cmp.log
+          for z in *.zip; do 7z x -y "$z" > /dev/null; done
+          exe=$(find "$PWD" -iname "compressonatorcli.exe" | head -1)
+          echo "exe: $exe" | tee -a ../logs/cmp.log
+          if [ -n "$exe" ]; then echo "COMPRESSONATOR_CLI=$(cygpath -w "$exe")" >> "$GITHUB_ENV"; fi
+
       - name: Blender - modeli hazirla ve XML'e aktar
         continue-on-error: true
         run: |

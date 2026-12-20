@@ -14,7 +14,11 @@ class Program
             string tip = args[0].ToLowerInvariant();
             string xmlPath = args[1];
             string outPath = args[2];
-            string folder = Path.GetDirectoryName(Path.GetFullPath(xmlPath));
+            string full = Path.GetFullPath(xmlPath);
+            // CodeWalker ile ayni: "out/ceyocar.yft.xml" -> doku klasoru ve ad "out/ceyocar"
+            string noXml = full.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) ? full.Substring(0, full.Length - 4) : full;
+            string folder = Path.Combine(Path.GetDirectoryName(noXml), Path.GetFileNameWithoutExtension(noXml));
+            Console.WriteLine("doku klasoru: " + folder + " | var: " + Directory.Exists(folder) + (Directory.Exists(folder) ? " | dds: " + Directory.GetFiles(folder, "*.dds").Length : ""));
             string xml = File.ReadAllText(xmlPath);
             byte[] data = null;
             if (tip == "yft") data = XmlYft.GetYft(xml, folder).Save();

@@ -246,8 +246,24 @@ def recenter(centers):
     return centers
 
 
+def _lin_to_srgb(c):
+    c = max(0.0, min(1.0, float(c)))
+    return 12.92 * c if c <= 0.0031308 else 1.055 * (c ** (1 / 2.4)) - 0.055
+
+
+def _color_image(mat, rgba):
+    img = bpy.data.images.new(f"{mat.name}_renk"[:40], 8, 8)
+    px = [_lin_to_srgb(rgba[0]), _lin_to_srgb(rgba[1]), _lin_to_srgb(rgba[2]), 1.0]
+    img.pixels = px * 64
+    try:
+        img.pack()
+    except Exception:
+        traceback.print_exc()
+    return img
+
+
 def simplify_material(mat):
-    """Base Color girisi bir Mix vb. dugume bagliysa, arkasindaki gorsel dugumu dogrudan bagla."""
+    """Base Color'i dogrudan bir gorsel dugume bagla. Gorsel yoksa malzemenin rengiyle 8x8 bir doku uret."""
     if not mat or not mat.use_nodes:
         return
     nt = mat.node_tree
@@ -255,26 +271,62 @@ def simplify_material(mat):
     if bsdf is None:
         return
     inp = bsdf.inputs["Base Color"]
-    if not inp.is_linked or inp.links[0].from_node.type == "TEX_IMAGE":
+    if inp.is_linked and inp.links[0].from_node.type == "TEX_IMAGE" and inp.links[0].from_node.image:
         return
-    seen, stack, img = set(), [inp.links[0].from_node], None
-    while stack:
-        n = stack.pop()
-        if n in seen:
-            continue
-        seen.add(n)
-        if n.type == "TEX_IMAGE":
-            img = n
-            break
-        for i in n.inputs:
-            for l in i.links:
-                stack.append(l.from_node)
+    img = None
+    if inp.is_linked:
+        seen, stack = set(), [inp.links[0].from_node]
+        while stack:
+            n = stack.pop()
+            if n in seen:
+                continue
+            seen.add(n)
+            if n.type == "TEX_IMAGE" and n.image:
+                img = n
+                break
+            for i in n.inputs:
+                for l in i.links:
+                    stack.append(l.from_node)
     if img is not None:
         nt.links.new(img.outputs["Color"], inp)
         log("malzeme sadelestirildi (gorsel dugume baglandi):", mat.name)
-    else:
+        return
+    rgba = list(inp.default_value)
+    if inp.is_linked:
         nt.links.remove(inp.links[0])
-        log("malzeme sadelestirildi (baglanti kaldirildi):", mat.name)
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = _color_image(mat, rgba)
+    nt.links.new(tex.outputs["Color"], inp)
+    log("renk dokusu uretildi:", mat.name, [round(x, 3) for x in rgba[:3]])
+
+
+def shrink_and_embed(parts, max_size=1024):
+    """Dokulari en fazla max_size piksele indir ve Sollumz'da gomulu isaretle."""
+    seen = set()
+    n = 0
+    for p in parts:
+        for mat in p.data.materials:
+            if not mat or not mat.use_nodes:
+                continue
+            for node in mat.node_tree.nodes:
+                if node.type != "TEX_IMAGE" or not node.image:
+                    continue
+                node.texture_properties.embedded = True
+                n += 1
+                img = node.image
+                if img.name in seen:
+                    continue
+                seen.add(img.name)
+                w, h = img.size
+                if max(w, h) > max_size:
+                    k = max_size / max(w, h)
+                    img.scale(max(4, int(w * k)), max(4, int(h * k)))
+                    try:
+                        img.pack()
+                    except Exception:
+                        traceback.print_exc()
+                log("doku:", img.name, (w, h), "->", tuple(img.size))
+    log("gomulu doku dugumu:", n, "| farkli resim:", len(seen))
 
 
 @step("5b) Kaputa yazi ekle")
@@ -423,6 +475,8 @@ def build_fragment(centers):
             log("operator hatasi:", op)
             traceback.print_exc()
 
+    shrink_and_embed(parts)
+
     # Kemikler Sollumz gibi +Y yonunde: dondurme yok (oyunda model dik/dondurulmus cikmasin)
     arm = bpy.data.armatures.new("skel")
     frag = create_blender_object(SollumType.FRAGMENT, NAME, object_data=arm)
@@ -521,6 +575,16 @@ def export_xml(frag):
     from Sollumz.sollumz_preferences import get_addon_preferences
     prefs = get_addon_preferences(bpy.context)
     ex = prefs.export_settings
+    cli = os.environ.get("COMPRESSONATOR_CLI", "")
+    try:
+        tc = prefs.texture_compressor
+        if cli and os.path.exists(cli):
+            tc.compressonator_executable_path = cli
+            tc.compressor = "COMPRESSONATOR"
+            tc.cache_directory = ""
+        log("doku sikistirici:", tc.compressor, cli, os.path.exists(cli) if cli else False)
+    except Exception:
+        traceback.print_exc()
     try:
         ex.target_formats = {"CWXML"}
         ex.target_versions = {"GEN8"}
@@ -555,6 +619,8 @@ def verify_xml():
             r = b.find("Rotation").attrib
             tr = b.find("Translation").attrib
             log("kemik:", n.text, "tag", t.get("value"), "rot", [r.get(k) for k in "xyzw"], "poz", [tr.get(k) for k in "xyz"])
+    td = root.find(".//TextureDictionary")
+    log("gomulu doku sayisi (yft):", len(td.findall("Item")) if td is not None else 0)
     phys = root.find("Physics")
     if phys is None:
         log("!!! Physics YOK")
