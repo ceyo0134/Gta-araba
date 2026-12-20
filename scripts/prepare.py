@@ -185,33 +185,29 @@ def separate_wheels():
     log("tekerlek adayi parca:", len(cand))
     if not cand:
         return None
-    ys = cluster_1d([c[1] for _, c, _ in cand], 0.35)
-    log("tekerlek y kumeleri:", [round(y, 3) for y in ys])
-    if len(ys) != 2:
-        log("UYARI: 2 aks bekleniyordu, bulunan:", len(ys))
-    ys = sorted(ys)
-    rear_y, front_y = ys[0], ys[-1]
+    ctr_y = (lo[1] + hi[1]) / 2
     groups = {"wheel_lf": [], "wheel_rf": [], "wheel_lr": [], "wheel_rr": []}
     for o, c, s in cand:
-        front = abs(c[1] - front_y) < abs(c[1] - rear_y)
+        front = c[1] > ctr_y
         left = c[0] < cx
-        groups[("wheel_l" if left else "wheel_r") + ("f" if front else "r")].append(o)
-    for k, v in groups.items():
-        log(k, "parca:", len(v))
+        groups[("wheel_l" if left else "wheel_r") + ("f" if front else "r")].append((o, c, s))
     wheel_objs = []
     centers = {}
-    for name, objs in groups.items():
-        if not objs:
+    for name, items in groups.items():
+        log(name, "parca:", len(items))
+        if not items:
             continue
+        # teker merkezi: en buyuk capli (en yuksek) parcanin merkezi
+        big = max(items, key=lambda t: t[2][2])
+        centers[name] = Vector((float(big[1][0]), float(big[1][1]), float(big[1][2])))
+        objs = [t[0] for t in items]
         select_only(objs)
         bpy.ops.object.join()
         w = bpy.context.view_layer.objects.active
         w.name = name
         w.data.name = name
         wheel_objs.append(w)
-        v = world_verts(w)
-        centers[name] = Vector(((v.min(0)[0] + v.max(0)[0]) / 2, (v.min(0)[1] + v.max(0)[1]) / 2, (v.min(0)[2] + v.max(0)[2]) / 2))
-        log(name, "merkez:", [round(x, 3) for x in centers[name]], "capi:", round(float(v.max(0)[2] - v.min(0)[2]), 3))
+        log(name, "merkez:", [round(x, 3) for x in centers[name]], "capi:", round(float(big[2][2]), 3))
     rest = [o for o in mesh_objs() if o not in wheel_objs]
     select_only(rest)
     bpy.ops.object.join()
@@ -257,6 +253,15 @@ def build_fragment(centers):
     parts = [bpy.data.objects[o.name] for o in parts]
     for p in parts:
         log("model:", p.name, p.sollum_type)
+    from Sollumz.ydr.operators.materials import MaterialConverter
+    for p in parts:
+        for mat in list(p.data.materials):
+            try:
+                MaterialConverter(p, mat).convert("default.sps")
+            except Exception:
+                log("malzeme donusturulemedi:", p.name, mat.name if mat else None)
+                traceback.print_exc()
+        log("malzemeler:", p.name, [m.name for m in p.data.materials], [m.sollum_type for m in p.data.materials][:3])
 
     arm = bpy.data.armatures.new("skel")
     frag = create_blender_object(SollumType.FRAGMENT, NAME, object_data=arm)
