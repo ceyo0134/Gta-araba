@@ -1,13 +1,14 @@
 logs:
-total 9
-drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:35 .
-drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:35 ..
--rw-r--r-- 1 runneradmin 197121    0 Dec 20 10:35 dosyalar.txt
--rw-r--r-- 1 runneradmin 197121  449 Dec 20 10:35 dotnet-build.log
--rw-r--r-- 1 runneradmin 197121 1346 Dec 20 10:34 prepare.log
--rw-r--r-- 1 runneradmin 197121    0 Dec 20 10:35 xml-files.txt
+total 17
+drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:44 .
+drwxr-xr-x 1 runneradmin 197121    0 Dec 20 10:45 ..
+-rw-r--r-- 1 runneradmin 197121    0 Dec 20 10:45 dosyalar.txt
+-rw-r--r-- 1 runneradmin 197121  449 Dec 20 10:45 dotnet-build.log
+-rw-r--r-- 1 runneradmin 197121 9183 Dec 20 10:44 prepare.log
+-rw-r--r-- 1 runneradmin 197121    0 Dec 20 10:45 xml-files.txt
 
 out:
-total 4
-drwxr-xr-x 1 runneradmin 197121 0 Dec 20 10:34 .
-drwxr-xr-x 1 runneradmin 197121 0 Dec 20 10:35 ..
+total 9156
+drwxr-xr-x 1 runneradmin 197121       0 Dec 20 10:44 .
+drwxr-xr-x 1 runneradmin 197121       0 Dec 20 10:45 ..
+-rw-r--r-- 1 runneradmin 197121 9369485 Dec 20 10:44 debug.blend

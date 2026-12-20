@@ -1,20 +1,139 @@
+[prepare] addons klasoru: C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons | Sollumz __init__ var: True
+Using pip 26.3.1 from C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pip (python 3.11)
+Looking in indexes: https://pypi.org/simple, https://static.cfx.re/whl/
+Collecting szio==1.4.0 (from -r C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\config\sollumz\data\requirements.txt (line 2))
+  Using cached szio-1.4.0-py3-none-any.whl (175 kB)
+Collecting pymateria==0.2.1 (from -r C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\config\sollumz\data\requirements.txt (line 3))
+  Downloading pymateria-0.2.1-cp311-cp311-win_amd64.whl (2.5 MB)
+     ---------------------------------------- 2.5/2.5 MB 9.0 MB/s  0:00:00
+Installing collected packages: szio, pymateria
+
+Successfully installed pymateria-0.2.1 szio-1.4.0
+cmd=['C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe', '-m', 'pip', 'install', '-v', '--target', 'C:\\Users\\runneradmin\\AppData\\Roaming\\Blender Foundation\\Blender\\4.5\\config\\sollumz\\data\\lib\\python3.11\\site-packages', '--no-deps', '--require-hashes', '-r', 'C:\\Users\\runneradmin\\AppData\\Roaming\\Blender Foundation\\Blender\\4.5\\config\\sollumz\\data\\requirements.txt']
+[prepare] Blender 4.5.18 LTS | Sollumz acik: True
+[prepare] === 1) GLB ice aktar ===
+10:44:55 | INFO: Data are loaded, start creating Blender stuff
+10:44:55 | INFO: Blender create Mesh node Object_0
+10:44:55 | INFO: Blender create Mesh node Object_1
+10:44:55 | INFO: Blender create Mesh node Object_2
+10:44:55 | INFO: Blender create Mesh node Object_3
+10:44:55 | INFO: Blender create Mesh node Object_4
+10:44:55 | INFO: Blender create Mesh node Object_5
+10:44:55 | INFO: Blender create Mesh node Object_6
+10:44:55 | INFO: Blender create Mesh node Object_7
+10:44:55 | INFO: Blender create Mesh node Object_8
+10:44:55 | INFO: Blender create Mesh node Object_9
+10:44:55 | INFO: Blender create Mesh node Object_10
+10:44:55 | INFO: Blender create Mesh node Object_11
+10:44:55 | INFO: Blender create Mesh node Object_12
+10:44:55 | INFO: Blender create Mesh node Object_13
+10:44:55 | INFO: Blender create Mesh node Object_14
+10:44:55 | INFO: glTF import finished in 0.12s
+[prepare] parca: 15 | sinirlar: [ 1.087 -2.421  0.265] [2.455 0.919 1.239] boyut: [1.367 3.34  0.974]
+[prepare] === 2) Yonlendir, olcekle, ortala ===
+[prepare] tavan y: -0.248 merkez y: -0.751
+[prepare] arka +Y tarafinda, 180 derece donduruluyor
+[prepare] olcek: 1.3771
+[prepare] yeni boyut: [1.883 4.6   1.341]
+[prepare] === 3) Loose parcalara bol ===
+[prepare] toplam parca: 995
+[prepare] === 4) Tekerlekleri bul ve ayir ===
+[prepare] tekerlek adayi parca: 32
+[prepare] tekerlek y kumeleri: [-2.882, -2.318, 0.342, 0.812]
+[prepare] UYARI: 2 aks bekleniyordu, bulunan: 4
+[prepare] wheel_lf parca: 8
+[prepare] wheel_rf parca: 8
+[prepare] wheel_lr parca: 8
+[prepare] wheel_rr parca: 8
+[prepare] wheel_lf merkez: [1.732, 0.515, 0.689] capi: 0.647
+[prepare] wheel_rf merkez: [3.155, 0.515, 0.689] capi: 0.647
+[prepare] wheel_lr merkez: [1.736, -2.605, 0.711] capi: 0.692
+[prepare] wheel_rr merkez: [3.155, -2.605, 0.711] capi: 0.692
+[prepare] chassis malzeme sayisi: 15 | poligon: 41844
+[prepare] === 5) Merkezle (aks ortasi = orijin, teker merkezi z=0) ===
+[prepare] kaydirma: [-2.444, 1.045, -0.7] | dingil mesafesi: 3.12
+[prepare] son sinirlar: [-0.946 -2.289 -0.346] [0.936 2.311 1.006]
+[prepare] === 6) Sollumz fragment kur ===
+Info: Converted chassis to a Drawable Model.
+Info: Converted wheel_lf to a Drawable Model.
+Info: Converted wheel_rf to a Drawable Model.
+Info: Converted wheel_lr to a Drawable Model.
+Info: Converted wheel_rr to a Drawable Model.
+[prepare] model: chassis sollumz_drawable_model
+[prepare] model: wheel_lf sollumz_drawable_model
+[prepare] model: wheel_rf sollumz_drawable_model
+[prepare] model: wheel_lr sollumz_drawable_model
+[prepare] model: wheel_rr sollumz_drawable_model
+[prepare] fragment hazir: ceyocar | kemikler: ['chassis', 'wheel_lf', 'wheel_rf', 'wheel_lr', 'wheel_rr']
+[prepare] === 7) Carpisma kutusu ekle ===
+[prepare] collision eklendi
+[prepare] === 8) Sollumz ile CodeWalker XML'e aktar ===
+INFO: Starting export...
+WARNING: ceyocar.001 has no Sollumz materials! Aborting...
+ERROR: Error exporting: ceyocar 
+ Traceback (most recent call last):
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\sollumz_operators.py", line 585, in _export_objects
+    export_bundle = export_yft_asset(obj)
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 170, in export_yft
+    frag, hi_frag = create_fragment_asset(obj, out_embedded_textures=embedded_tex, out_hd_textures=hd_tex)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 191, in create_fragment_asset
+    return create_fragment_asset_core(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 246, in create_fragment_asset_core
+    matrix_set = create_bone_transforms_set(drawable)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 361, in create_bone_transforms_set
+    bones = drawable.skeleton.bones
+            ^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'skeleton'
+
+INFO: Exported in 0.001 seconds
+Info: Starting export...
+Warning: ceyocar.001 has no Sollumz materials! Aborting...
+Error: Error exporting: ceyocar 
+ Traceback (most recent call last):
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\sollumz_operators.py", line 585, in _export_objects
+    export_bundle = export_yft_asset(obj)
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 170, in export_yft
+    frag, hi_frag = create_fragment_asset(obj, out_embedded_textures=embedded_tex, out_hd_textures=hd_tex)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 191, in create_fragment_asset
+    return create_fragment_asset_core(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexp... truncatedInfo: Exported in 0.001 seconds
+[prepare] HATA: 8) Sollumz ile CodeWalker XML'e aktar
 Traceback (most recent call last):
-  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\bpy\4.5\scripts\modules\addon_utils.py", line 432, in enable
-    mod = importlib.import_module(module_name)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\importlib\__init__.py", line 126, in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
-  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
-  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
-ModuleNotFoundError: Add-on not loaded: "Sollumz", cause: No module named 'Sollumz'
-Error: Add-on not loaded: "Sollumz", cause: No module named 'Sollumz'
-Traceback (most recent call last):
-  File "D:\a\Gta-araba\Gta-araba\scripts\prepare.py", line 49, in <module>
-    bpy.ops.preferences.addon_enable(module="Sollumz")
+  File "D:\a\Gta-araba\Gta-araba\scripts\prepare.py", line 31, in wrap
+    return fn(*a, **k)
+           ^^^^^^^^^^^
+  File "D:\a\Gta-araba\Gta-araba\scripts\prepare.py", line 312, in export_xml
+    res = bpy.ops.sollumz.export_assets(directory=OUT, direct_export=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\bpy\4.5\scripts\modules\bpy\ops.py", line 109, in __call__
     ret = _op_call(self.idname_py(), kw)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Error: Add-on not loaded: "Sollumz", cause: No module named 'Sollumz'
+RuntimeError: Error: Error exporting: ceyocar 
+ Traceback (most recent call last):
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\sollumz_operators.py", line 585, in _export_objects
+    export_bundle = export_yft_asset(obj)
+                    ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 170, in export_yft
+    frag, hi_frag = create_fragment_asset(obj, out_embedded_textures=embedded_tex, out_hd_textures=hd_tex)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 191, in create_fragment_asset
+    return create_fragment_asset_core(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 246, in create_fragment_asset_core
+    matrix_set = create_bone_transforms_set(drawable)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\runneradmin\AppData\Roaming\Blender Foundation\Blender\4.5\scripts\addons\Sollumz\yft\yftexport.py", line 361, in create_bone_transforms_set
+    bones = drawable.skeleton.bones
+            ^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'skeleton'
 
+
+Info: Saved as "debug.blend"
+[prepare] bitti
