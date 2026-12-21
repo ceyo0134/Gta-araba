@@ -1,0 +1,37 @@
+name: Sketchfab arac modelleri indir
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Sadece adinda bu gecen araclari indir (bos = hepsi). Ornek: Porch"
+        required: false
+        default: ""
+      limit:
+        description: "En fazla kac arac (0 = hepsi)"
+        required: false
+        default: "0"
+
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sketchfab'tan indir
+        working-directory: sketchfab
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+          ONLY: ${{ github.event.inputs.only }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python3 sketchfab_indir.py
+      - name: Yukle (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketchfab-arabalar
+          path: sketchfab/out
+          retention-days: 14
